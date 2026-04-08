@@ -9346,17 +9346,11 @@ static int adev_update_voice_comm_input_stream(struct stream_in *in,
     bool valid_ch = audio_channel_count_from_in_mask(in->channel_mask) == 1;
 
     if(!voice_extn_is_compress_voip_supported()) {
-        if (valid_rate && valid_ch) {
-        in->usecase = USECASE_AUDIO_RECORD_VOIP;
-        in->config = default_pcm_config_voip_copp;
-        in->config.period_size = VOIP_IO_BUF_SIZE(in->sample_rate,
-                                                  DEFAULT_VOIP_BUF_DURATION_MS,
-                                                  DEFAULT_VOIP_BIT_DEPTH_BYTE)/2;
-        } else {
-            ALOGW("%s No valid input in voip, use defaults"
-                   "sample rate %u, channel mask 0x%X",
-                   __func__, config->sample_rate, in->channel_mask);
-        }
+        /* gta2xlwifi: Samsung ACDB has no VoIP topology calibration
+         * (app_type 0x1113A returns error -8), causing ADSP to reject
+         * all VoIP capture sessions. Skip the VoIP usecase override so
+         * VOICE_COMMUNICATION uses regular USECASE_AUDIO_RECORD instead.
+         */
         in->config.rate = config->sample_rate;
         in->sample_rate = config->sample_rate;
     } else {
